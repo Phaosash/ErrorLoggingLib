@@ -6,7 +6,7 @@ namespace ErrorLoggingLibrary.Services;
 
 internal sealed class FileManager {
     private static readonly ConcurrentDictionary<string, object> FileLocks = new();
-    private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = false };
+    private static readonly JsonSerializerOptions JsonOptions = new(){ WriteIndented = false, PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
 
     private readonly string _logDirectory;
     private readonly int _retentionDays;
@@ -23,7 +23,7 @@ internal sealed class FileManager {
     }
 
     public void WriteLog (LogEntry logEntry){
-        string fileName = $"ApplicationLogs_{logEntry.Timestamp:yyyyMMdd}.json1";
+        string fileName = $"ApplicationLogs_{logEntry.Timestamp:yyyy-MM-dd}.jsonl";
         string filePath = Path.Combine(_logDirectory, fileName);
         string json = JsonSerializer.Serialize(logEntry, JsonOptions);
 
@@ -33,13 +33,13 @@ internal sealed class FileManager {
     }
 
     private void CleanUpOldLogs (){
-        if (_retentionDays <= 0) return;
+        if (_retentionDays < 0) return;
 
         DateTime cutoffDate = DateTime.UtcNow.AddDays(-_retentionDays);
 
-        foreach (string file in Directory.GetFiles(_logDirectory, "ApplicationLogs_*.json1")){
+        foreach (string file in Directory.GetFiles(_logDirectory, "ApplicationLogs_*.jsonl")){
             string fileName = Path.GetFileName(file);
-            string datePart = fileName.Replace("ApplicationLogs_", "");
+            string datePart = Path.GetFileNameWithoutExtension(file).Replace("ApplicationLogs_", "");
             
             if (DateTime.TryParseExact(datePart, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out DateTime fileDate)){
                 if (fileDate.Date < cutoffDate){
