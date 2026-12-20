@@ -1,5 +1,7 @@
 ﻿namespace ErrorLoggingLibrary.Enums;
 
-internal enum LogLevel {
-
+public enum LogLevel {
+    Information,
+    Warning,
+    Error
 }

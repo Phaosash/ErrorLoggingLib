@@ -1,5 +1,6 @@
 ﻿namespace ErrorLoggingLibrary.Configuration;
 
-internal class LoggerOptions {
-
+public sealed class LoggerOptions {
+    public required string LogDirectory { get; init; }
+    public int RetentionDays { get; init; } = 30;
 }
